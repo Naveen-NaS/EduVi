@@ -12,7 +12,7 @@ import { UserButton } from "@stackframe/stack";
 import RecordRTC from "recordrtc";
 import { StreamingTranscriber } from "assemblyai";
 import { getToken, AIModel } from "@/services/GlobalServices";
-import { updateConversation } from "@/convex/DiscussionRoom";
+// Note: client mutations are accessed via useMutation below
 
 function DiscussionRoom() {
   const roomId = useParams().roomId;
@@ -49,7 +49,11 @@ function DiscussionRoom() {
   const [allowGenerate, setAllowGenerate] = useState(false); // Show Generate only after disconnect
   const [notification, setNotification] = useState(null); // { type: 'success'|'error', message: string }
 
-  const updateConversation = useMutation(api.DiscussionRoom.updateConversation);
+  // Keep a live ref of the latest conversation for out-of-band saves
+  const conversationRef = useRef([]);
+  useEffect(() => {
+    conversationRef.current = conversationHistory;
+  }, [conversationHistory]);
 
   // Load expert data
   useEffect(() => {
@@ -86,15 +90,19 @@ function DiscussionRoom() {
     if (!discussionRoomData) return;
     try {
       setIsGeneratingNotes(true);
+      // Get latest conversation snapshot
+      const snapshot = Array.isArray(conversationRef.current) && conversationRef.current.length
+        ? conversationRef.current
+        : conversationHistory;
       const res = await fetch('/api/generateNotes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          roomId,
+          roomId: discussionRoomData?._id || roomId,
           topic: discussionRoomData?.topic,
           coachingOption: discussionRoomData?.coachingOption,
           expertName: discussionRoomData?.expertName,
-          conversation: conversationHistory,
+          conversation: snapshot,
         }),
       });
       if (!res.ok) throw new Error('Failed to generate notes/feedback');
@@ -551,11 +559,6 @@ function DiscussionRoom() {
         await transcriber.current.close();
         transcriber.current = null;
       }
-
-      await updateConversation({ 
-        id: roomId, 
-        conversation: conversationHistory 
-      });
       
     } catch (err) {
       console.error("disconnect error:", err);

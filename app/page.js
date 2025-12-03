@@ -68,6 +68,22 @@ export default function HomePage() {
   const user = useUser();
   const ctaHref = user ? "/dashboard" : "/handler/sign-in";
   const [openExpert, setOpenExpert] = React.useState(null);
+  const getCoachingDesc = (name) => {
+    switch (name) {
+      case "Topic Base Lecture":
+        return "Concise, structured lectures on your chosen topic.";
+      case "Mock Interview":
+        return "Practice interviews with realistic questions and feedback.";
+      case "Ques Ans Prep":
+        return "Guided Q&A drills with instant, helpful pointers.";
+      case "Learn Language":
+        return "Pronunciation help, vocabulary tips, and conversational practice.";
+      case "Meditation Guide":
+        return "Calm, voice-led mindfulness and breathing exercises.";
+      default:
+        return "Personalized guidance and auto-generated notes for your topic.";
+    }
+  };
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-white via-slate-50 to-white overflow-x-hidden relative">
@@ -288,7 +304,7 @@ export default function HomePage() {
                 <div className="p-6 text-center">
                   <h3 className="font-semibold text-lg">{opt.name}</h3>
                   <p className="text-sm text-slate-600 mt-2 max-w-sm mx-auto">
-                    What you’ll get: personalized guidance, concise voice responses, and auto-generated notes/feedback tailored to your topic.
+                    {getCoachingDesc(opt.name)}
                   </p>
                   <div className="mt-4 text-xs text-slate-500 flex flex-wrap items-center justify-center gap-2">
                     <span className="px-2 py-1 bg-slate-100 rounded-full">Auto notes</span>
